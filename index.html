@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Algorithms – Mindmap (CST209, 3rd Semester)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #141b2e;
+      --accent1: #ff8a65;
+      --accent2: #81d4fa;
+      --accent3: #a5d6a7;
+      --accent4: #ce93d8;
+      --accent5: #ffe082;
+      --text-main: #f5f7ff;
+      --text-muted: #c0c6dd;
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --radius-lg: 18px;
+      --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1a237e 0, #0b1020 45%, #000000 100%);
+      color: var(--text-main);
+      padding: 24px;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .mindmap-container {
+      background: rgba(10, 14, 30, 0.92);
+      border-radius: 24px;
+      padding: 24px 20px 32px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Soft glow behind */
+    .mindmap-container::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top, rgba(129, 212, 250, 0.18), transparent 60%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .controls button {
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      backdrop-filter: blur(6px);
+    }
+
+    .controls button:hover {
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .controls button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .center-node {
+      position: relative;
+      z-index: 1;
+      margin: 0 auto 24px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.08), rgba(10, 18, 40, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .center-node h2 {
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .center-node p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .unit-grid {
+      position: relative;
+      z-index: 1;
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .unit-grid {
+        grid-template-columns: 1fr;
+      }
+      .center-node {
+        width: 180px;
+        height: 180px;
+      }
+    }
+
+    .unit-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 10px;
+      border: 1px solid var(--border-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .unit-card::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      opacity: 0.22;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      background: radial-gradient(circle, transparent 0, transparent 60%, rgba(255, 255, 255, 0.3) 100%);
+    }
+
+    .unit-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .unit-title {
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .unit-chip {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .unit-1 {
+      border-top: 3px solid var(--accent1);
+    }
+    .unit-2 {
+      border-top: 3px solid var(--accent2);
+    }
+    .unit-3 {
+      border-top: 3px solid var(--accent3);
+    }
+    .unit-4 {
+      border-top: 3px solid var(--accent4);
+    }
+    .unit-5 {
+      grid-column: 1 / -1;
+      border-top: 3px solid var(--accent5);
+    }
+
+    .unit-summary {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    details {
+      margin-top: 4px;
+    }
+
+    details > summary {
+      cursor: pointer;
+      list-style: none;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .twisty {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.5rem;
+      transform: rotate(0deg);
+      transition: transform 0.16s ease-out;
+    }
+
+    details[open] .twisty {
+      transform: rotate(90deg);
+    }
+
+    .topic-list {
+      margin-left: 18px;
+      margin-bottom: 6px;
+    }
+
+    .topic-list li {
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-muted);
+    }
+    
+    .definitions-section {
+      margin-top: 28px;
+      padding: 18px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .definitions-section h3 {
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 0.9rem;
+    }
+
+    .definitions-section ul li {
+      font-size: 0.78rem;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    footer {
+      margin-top: 18px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Algorithms – Exam Mindmap</h1>
+      <p>Created by SK SAHIL (Freelancer, Software Dev, Tutor) · Diploma in Computer Science & Technology · 3rd Semester</p>
+    </header>
+
+    <main class="mindmap-container">
+      <div class="controls">
+        <button id="expandAll">Expand All Units</button>
+        <button id="collapseAll">Collapse All Units</button>
+      </div>
+
+      <section class="center-node">
+        <h2>Algorithms</h2>
+        <p>
+          Time & Space Complexity · Sorting · Searching · Trees · Graphs · Strings
+        </p>
+      </section>
+
+      <section class="unit-grid">
+        <!-- Unit 1 -->
+        <article class="unit-card unit-1">
+          <div class="unit-header">
+            <div class="unit-title">Unit 1 · Fundamentals</div>
+            <div class="unit-chip">Basics & Complexity</div>
+          </div>
+          <p class="unit-summary">
+            What algorithms are, data abstraction, and how to measure running time and memory.
+          </p>
+
+          <details>
+            <summary><span class="twisty">▶</span> Algorithm Basics</summary>
+            <ul class="topic-list">
+              <li>Definition & characteristics (input, output, finiteness, effectiveness, correctness, generality).</li>
+              <li>Simple examples: max element, factorial, GCD, searching a key.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> Data Abstraction</summary>
+            <ul class="topic-list">
+              <li>Sets and Multisets as abstract data types.</li>
+              <li>Stacks and Queues: basic operations and use cases.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> Asymptotic Notation & Complexity</summary>
+            <ul class="topic-list">
+              <li>Big-O, Big-Ω, Big-Θ: upper, lower, and tight bounds.</li>
+              <li>Best, average, worst-case time complexity.</li>
+              <li>Space complexity: input size vs auxiliary memory.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> Algorithm Design Paradigms</summary>
+            <ul class="topic-list">
+              <li>Divide & Conquer: split, solve, combine (e.g. Merge Sort, Quick Sort).</li>
+              <li>Greedy: locally optimal choices (e.g. Prim, Kruskal, Dijkstra).</li>
+              <li>Dynamic Programming: optimal substructure & overlapping subproblems.</li>
+            </ul>
+          </details>
+
+          <div class="pill-row">
+            <span class="pill">Order / Omega / Theta</span>
+            <span class="pill">Time vs Space</span>
+            <span class="pill">Complexity Analysis</span>
+          </div>
+        </article>
+
+        <!-- Unit 2 -->
+        <article class="unit-card unit-2">
+          <div class="unit-header">
+            <div class="unit-title">Unit 2 · Sorting</div>
+            <div class="unit-chip">Order the Data</div>
+          </div>
+          <p class="unit-summary">
+            Comparison-based and linear-time sorting, plus full complexity analysis.
+          </p>
+
+          <details>
+            <summary><span class="twisty">▶</span> Basic Comparison Sorts</summary>
+            <ul class="topic-list">
+              <li>Bubble Sort – swap adjacent out-of-order pairs; O(n²) worst, O(n) best.</li>
+              <li>Selection Sort – repeatedly select minimum; O(n²) in all cases.</li>
+              <li>Insertion Sort – insert into sorted prefix; O(n²) worst, O(n) best.</li>
+              <li>Shell Sort – gap-based generalized insertion sort.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> O(n log n) Sorting</summary>
+            <ul class="topic-list">
+              <li>Merge Sort – divide, recursively sort, merge; O(n log n), extra O(n) space.</li>
+              <li>Quick Sort – partition around pivot; average O(n log n), worst O(n²).</li>
+              <li>Heap Sort – build heap, repeatedly extract max/min; O(n log n) worst.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> Linear-Time Sorting</summary>
+            <ul class="topic-list">
+              <li>Counting Sort – integer keys in limited range; O(n + k).</li>
+              <li>Bucket Sort – divide into buckets, sort each, concatenate.</li>
+              <li>Radix Sort – process digits (LSD/MSD) using stable inner sort.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> Complexity Comparison</summary>
+            <ul class="topic-list">
+              <li>Best / Average / Worst cases for each algorithm.</li>
+              <li>Stability and in-place behaviour.</li>
+              <li>When to choose which sorting algorithm.</li>
+            </ul>
+          </details>
+
+          <div class="pill-row">
+            <span class="pill">Bubble</span>
+            <span class="pill">Selection</span>
+            <span class="pill">Insertion</span>
+            <span class="pill">Merge</span>
+            <span class="pill">Quick</span>
+            <span class="pill">Heap</span>
+            <span class="pill">Radix</span>
+          </div>
+        </article>
+
+        <!-- Unit 3 -->
+        <article class="unit-card unit-3">
+          <div class="unit-header">
+            <div class="unit-title">Unit 3 · Searching & Tables</div>
+            <div class="unit-chip">Search · Trees · Hashing</div>
+          </div>
+          <p class="unit-summary">
+            Searching in arrays, tree-based and hash-based dictionaries, and symbol tables.
+          </p>
+
+          <details>
+            <summary><span class="twisty">▶</span> Array Searching</summary>
+            <ul class="topic-list">
+              <li>Linear Search – scan all elements, O(n).</li>
+              <li>Binary Search – sorted array requirement, O(log n) time.</li>
+              <li>Best / average / worst-case analysis.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> Search Trees</summary>
+            <ul class="topic-list">
+              <li>Binary Search Tree (BST): left &lt; root &lt; right.</li>
+              <li>BST operations: search, insert, delete.</li>
+              <li>Height effect: average O(log n), worst O(n) skewed.</li>
+              <li>Balanced Trees: motivation and advantages of height balancing.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> Hashing & Hash Tables</summary>
+            <ul class="topic-list">
+              <li>Hash functions: mapping keys to indices.</li>
+              <li>Collisions: inevitability and handling.</li>
+              <li>Collision resolution: chaining and open addressing techniques.</li>
+              <li>Load factor and its influence on performance.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> Symbol Tables</summary>
+            <ul class="topic-list">
+              <li>Abstract key–value dictionary for identifiers.</li>
+              <li>Implementations using arrays, search trees, or hash tables.</li>
+              <li>Trade-offs between search time, space, and update costs.</li>
+            </ul>
+          </details>
+
+          <div class="pill-row">
+            <span class="pill">Linear vs Binary</span>
+            <span class="pill">BST</span>
+            <span class="pill">Balanced Trees</span>
+            <span class="pill">Hashing</span>
+            <span class="pill">Symbol Tables</span>
+          </div>
+        </article>
+
+        <!-- Unit 4 -->
+        <article class="unit-card unit-4">
+          <div class="unit-header">
+            <div class="unit-title">Unit 4 · Graph Algorithms</div>
+            <div class="unit-chip">MST & Shortest Paths</div>
+          </div>
+          <p class="unit-summary">
+            Graph concepts, traversal, topological sort, MST, and shortest-path algorithms.
+          </p>
+
+          <details>
+            <summary><span class="twisty">▶</span> Graph Basics</summary>
+            <ul class="topic-list">
+              <li>Directed &amp; Undirected graphs, weighted / unweighted.</li>
+              <li>Paths, cycles, DAGs, and spanning trees.</li>
+              <li>Representations: adjacency matrix vs adjacency list.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> Traversals & Topological Sort</summary>
+            <ul class="topic-list">
+              <li>BFS – level-order traversal using a queue.</li>
+              <li>DFS – depth-first traversal using recursion / stack.</li>
+              <li>Topological sorting for DAGs.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> Minimum Spanning Trees</summary>
+            <ul class="topic-list">
+              <li>Prim’s Algorithm – grow MST from a starting node.</li>
+              <li>Kruskal’s Algorithm – add smallest edges using Union–Find.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> Shortest Path Algorithms</summary>
+            <ul class="topic-list">
+              <li>Dijkstra – single source, non-negative weights.</li>
+              <li>Bellman–Ford – handles negative weights, detects negative cycles.</li>
+              <li>Floyd–Warshall – all-pairs shortest path via dynamic programming.</li>
+            </ul>
+          </details>
+
+          <div class="pill-row">
+            <span class="pill">BFS</span>
+            <span class="pill">DFS</span>
+            <span class="pill">Topological Sort</span>
+            <span class="pill">Prim</span>
+            <span class="pill">Kruskal</span>
+            <span class="pill">Dijkstra</span>
+            <span class="pill">Bellman–Ford</span>
+            <span class="pill">Floyd–Warshall</span>
+          </div>
+        </article>
+
+        <!-- Unit 5 -->
+        <article class="unit-card unit-5">
+          <div class="unit-header">
+            <div class="unit-title">Unit 5 · Strings</div>
+            <div class="unit-chip">Patterns & Matching</div>
+          </div>
+          <p class="unit-summary">
+            String sorting, tries, pattern matching algorithms, regex, and basic compression ideas.
+          </p>
+
+          <details>
+            <summary><span class="twisty">▶</span> String Structures</summary>
+            <ul class="topic-list">
+              <li>String sort (lexicographic ordering).</li>
+              <li>Tries (prefix trees) for dictionary / prefix queries.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> Pattern Matching Algorithms</summary>
+            <ul class="topic-list">
+              <li>Naive string matching – O(n·m) worst case.</li>
+              <li>Rabin–Karp – rolling hash, average O(n + m).</li>
+              <li>KMP – prefix function / LPS, O(n + m).</li>
+              <li>Horspool – simplified Boyer–Moore with shift table.</li>
+              <li>Boyer–Moore – bad-character & good-suffix heuristics.</li>
+            </ul>
+          </details>
+
+          <details>
+            <summary><span class="twisty">▶</span> Regex & Compression</summary>
+            <ul class="topic-list">
+              <li>Regular expressions for expressing string patterns.</li>
+              <li>Basic idea of data compression using symbol frequencies.</li>
+            </ul>
+          </details>
+
+          <div class="pill-row">
+            <span class="pill">Naive</span>
+            <span class="pill">Rabin–Karp</span>
+            <span class="pill">KMP</span>
+            <span class="pill">Horspool</span>
+            <span class="pill">Boyer–Moore</span>
+            <span class="pill">Regex</span>
+            <span class="pill">Compression</span>
+          </div>
+        </article>
+      </section>
+      
+      <!-- NEW DEFINITIONS SECTION -->
+      <section class="definitions-section">
+        <h3>Concise Definitions — Exam Quick Revision</h3>
+        <ul>
+          <li><strong>Algorithm:</strong> A finite sequence of well-defined steps to solve a problem.</li>
+          <li><strong>Time Complexity:</strong> Measure of how execution time grows with input size.</li>
+          <li><strong>Space Complexity:</strong> Total memory used by an algorithm relative to input size.</li>
+          <li><strong>Big-O:</strong> Upper bound of runtime (worst-case growth rate).</li>
+          <li><strong>Big-Ω:</strong> Lower bound of runtime (best-case growth rate).</li>
+          <li><strong>Big-Θ:</strong> Tight bound where upper and lower bounds are same.</li>
+          <li><strong>Divide & Conquer:</strong> Break problem into subproblems, solve recursively, combine.</li>
+          <li><strong>Greedy Algorithm:</strong> Chooses locally optimal solution at each step.</li>
+          <li><strong>Dynamic Programming:</strong> Solves problems using optimal substructure + overlapping subproblems.</li>
+          <li><strong>Sorting:</strong> Arranging data in a defined order (ascending/descending).</li>
+          <li><strong>Stable Sort:</strong> Sorting that preserves order of equal elements.</li>
+          <li><strong>Linear Search:</strong> Sequentially scans every element for a match.</li>
+          <li><strong>Binary Search:</strong> Searches in sorted array by halving search space each step.</li>
+          <li><strong>BST:</strong> Binary tree where left < root < right.</li>
+          <li><strong>Balanced Tree:</strong> Tree that maintains height ≈ O(log n).</li>
+          <li><strong>Hashing:</strong> Converts keys to array index using a hash function.</li>
+          <li><strong>Collision:</strong> Two keys produce same hash index.</li>
+          <li><strong>BFS:</strong> Graph traversal level by level using a queue.</li>
+          <li><strong>DFS:</strong> Graph traversal deep-first using stack/recursion.</li>
+          <li><strong>MST:</strong> Subgraph connecting all vertices with minimum total weight.</li>
+          <li><strong>Topological Sort:</strong> Linear ordering of DAG vertices respecting edge direction.</li>
+          <li><strong>Dijkstra:</strong> Finds shortest path from source in non-negative weighted graph.</li>
+          <li><strong>Bellman-Ford:</strong> Finds shortest paths and detects negative cycles.</li>
+          <li><strong>Floyd-Warshall:</strong> Computes all-pairs shortest paths using DP.</li>
+          <li><strong>Rabin-Karp:</strong> String matching using hashing.</li>
+          <li><strong>KMP:</strong> String matching using prefix table to skip comparisons.</li>
+          <li><strong>Boyer-Moore:</strong> Pattern matching from right to left using skip heuristics.</li>
+        </ul>
+      </section>
+
+      <footer>
+        Quick revision mindmap for CST209 Algorithms · Focus on definitions, algorithms, and complexity for exams.
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const expandAllBtn = document.getElementById("expandAll");
+    const collapseAllBtn = document.getElementById("collapseAll");
+    const allDetails = Array.from(document.querySelectorAll("details"));
+
+    expandAllBtn.addEventListener("click", () => {
+      allDetails.forEach(d => (d.open = true));
+    });
+
+    collapseAllBtn.addEventListener("click", () => {
+      allDetails.forEach(d => (d.open = false));
+    });
+  </script>
+</body>
+</html>
